@@ -562,10 +562,11 @@ async function processPptx(file) {
     const xmlDoc = parser.parseFromString(xml, "application/xml");
     
     // PowerPoint splits one word into several text runs (spelling, formatting): join runs as they are,
-    // and put a space only between paragraphs.
+    // and put a space only between paragraphs and at line breaks (a:br).
     const ns = "http://schemas.openxmlformats.org/drawingml/2006/main";
     const texts = Array.from(xmlDoc.getElementsByTagNameNS(ns, "p"), p =>
-      Array.from(p.getElementsByTagNameNS(ns, "t"), t => t.textContent).join(""));
+      Array.from(p.getElementsByTagNameNS(ns, "*"),
+        e => e.localName === "t" ? e.textContent : e.localName === "br" ? " " : "").join(""));
 
     const rawText = texts.join(" ").replace(/\s+/g, " ").trim();
     extractedSlides.push({

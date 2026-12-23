@@ -268,16 +268,20 @@ function clearActivePrompt() {
 // Clipboard copying state management
 const copyBtn = document.getElementById("copy-prompt-btn");
 if (copyBtn) {
-  copyBtn.addEventListener("click", async () => {
+  copyBtn.addEventListener("click", () => {
     const promptBox = document.getElementById("prompt-output-box");
     if (promptBox && promptBox.value) {
-      await navigator.clipboard.writeText(promptBox.value);
-      copyBtn.classList.add("copied");
-      copyBtn.innerHTML = IconRegistry.check;
-      setTimeout(() => {
-        copyBtn.classList.remove("copied");
-        copyBtn.innerHTML = IconRegistry.copy;
-      }, 2000);
+      navigator.clipboard.writeText(promptBox.value).then(() => {
+        copyBtn.classList.add("copied");
+        copyBtn.innerHTML = IconRegistry.check;
+        setTimeout(() => {
+          copyBtn.classList.remove("copied");
+          copyBtn.innerHTML = IconRegistry.copy;
+        }, 2000);
+      }, () => {
+        promptBox.select();
+        alert("Copying was blocked. The prompt is selected: press Ctrl+C.");
+      });
     }
   });
 }
@@ -348,7 +352,6 @@ function initializeScriptParser() {
   const dropZone = document.getElementById("drop-zone");
   const fileInput = document.getElementById("file-input");
   const browseBtn = document.getElementById("browse-btn");
-  const loader = document.getElementById("extractor-loader");
   const workspace = document.getElementById("extracted-workspace");
 
   if (!dropZone || !fileInput) return;
@@ -376,12 +379,12 @@ function initializeScriptParser() {
     e.preventDefault();
     dropZone.classList.remove("dragover");
     const file = e.dataTransfer.files[0];
-    if (file) handleUploadedFile(file);
+    if (file) void handleUploadedFile(file);
   });
 
   fileInput.addEventListener("change", (e) => {
     const file = e.target.files[0];
-    if (file) handleUploadedFile(file);
+    if (file) void handleUploadedFile(file);
   });
 
   // Remove File Hook

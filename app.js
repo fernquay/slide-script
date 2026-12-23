@@ -558,13 +558,11 @@ async function processPptx(file) {
     const xml = await zip.files[slideFiles[i]].async("text");
     const xmlDoc = parser.parseFromString(xml, "application/xml");
     
-    // Parse PowerPoint DrawingML text tag 'a:t' namespaces
-    const tNodes = xmlDoc.getElementsByTagNameNS("http://schemas.openxmlformats.org/drawingml/2006/main", "t");
-    let texts = [];
-    for (let j = 0; j < tNodes.length; j++) {
-      const val = tNodes[j].textContent?.trim();
-      if (val) texts.push(val);
-    }
+    // PowerPoint splits one word into several text runs (spelling, formatting): join runs as they are,
+    // and put a space only between paragraphs.
+    const ns = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    const texts = Array.from(xmlDoc.getElementsByTagNameNS(ns, "p"), p =>
+      Array.from(p.getElementsByTagNameNS(ns, "t"), t => t.textContent).join(""));
 
     const rawText = texts.join(" ").replace(/\s+/g, " ").trim();
     extractedSlides.push({
